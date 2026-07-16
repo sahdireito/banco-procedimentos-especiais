@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banco de Questões OAB — Procedimentos Especiais</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f4f1eb; min-height: 100vh; padding: 2rem 1rem; color: #1a1a1a; }
+.page-header { max-width: 780px; margin: 0 auto 2rem; }
+.tema-badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; background: #1a3a6b; color: #fff; border-radius: 5px; padding: 4px 12px; margin-bottom: 0.75rem; }
+.page-title { font-size: 26px; font-weight: 800; color: #1a1a1a; line-height: 1.2; margin-bottom: 0.4rem; }
+.page-sub { font-size: 14px; color: #888; }
+.score-bar { max-width: 780px; margin: 0 auto 1.5rem; background: #fff; border-radius: 12px; padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1.5rem; box-shadow: 0 1px 6px rgba(0,0,0,0.06); flex-wrap: wrap; }
+.score-item { text-align: center; }
+.score-num { font-size: 22px; font-weight: 800; color: #1a1a1a; line-height: 1; }
+.score-label { font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+.score-num.acertos { color: #3B6D11; }
+.score-num.erros { color: #A32D2D; }
+.progress-wrap { flex: 1; min-width: 120px; }
+.progress-track { background: #ede9e0; border-radius: 99px; height: 8px; overflow: hidden; }
+.progress-fill { background: #1a3a6b; height: 8px; border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+.progress-label { font-size: 12px; color: #aaa; margin-top: 4px; }
+.nav-wrap { max-width: 780px; margin: 0 auto 1.5rem; display: flex; flex-wrap: wrap; gap: 6px; }
+.nav-btn { width: 38px; height: 38px; border-radius: 8px; border: 1.5px solid #ddd; background: #fff; font-size: 13px; font-weight: 600; color: #888; cursor: pointer; transition: all 0.15s; font-family: inherit; display: flex; align-items: center; justify-content: center; }
+.nav-btn:hover { border-color: #4a7bc8; color: #1a3a6b; }
+.nav-btn.active { border-color: #1a3a6b; background: #1a3a6b; color: #fff; }
+.nav-btn.correto { border-color: #639922; background: #EAF3DE; color: #3B6D11; }
+.nav-btn.errado { border-color: #E24B4A; background: #FCEBEB; color: #A32D2D; }
+.container { max-width: 780px; margin: 0 auto; }
+.q-card { background: #fff; border-radius: 16px; padding: 2rem; box-shadow: 0 2px 12px rgba(0,0,0,0.07); display: none; animation: fadeIn 0.2s ease; }
+.q-card.visible { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; flex-wrap: wrap; }
+.q-num { font-size: 12px; font-weight: 700; background: #e6edf8; color: #1a3a6b; border-radius: 5px; padding: 4px 10px; }
+.q-exame { font-size: 12px; color: #aaa; }
+.q-titulo { font-size: 17px; font-weight: 700; color: #1a1a1a; margin-bottom: 1rem; line-height: 1.35; }
+.enunciado { font-size: 14px; line-height: 1.8; color: #444; border-left: 3px solid #1a3a6b; padding: 0.875rem 1rem; margin-bottom: 1.25rem; background: #faf9f7; border-radius: 0 8px 8px 0; }
+.comando { font-size: 14px; font-weight: 700; color: #1a3a6b; margin-bottom: 1rem; }
+.alternativas { display: flex; flex-direction: column; gap: 9px; margin-bottom: 1.25rem; }
+.alt-btn { display: flex; align-items: flex-start; gap: 13px; background: #f8f7f4; border: 1.5px solid #e5e2d9; border-radius: 10px; padding: 13px 15px; cursor: pointer; text-align: left; transition: border-color 0.15s, background 0.15s, transform 0.1s; width: 100%; font-family: inherit; }
+.alt-btn:hover:not(:disabled) { border-color: #4a7bc8; background: #e6edf8; transform: translateX(2px); }
+.alt-btn:disabled { cursor: default; }
+.alt-letter { font-size: 12px; font-weight: 700; color: #aaa; width: 22px; height: 22px; min-width: 22px; border-radius: 50%; border: 1.5px solid #ccc; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; transition: all 0.15s; }
+.alt-text { font-size: 14px; line-height: 1.65; color: #333; }
+.alt-btn.correct { background: #EAF3DE; border-color: #639922; }
+.alt-btn.correct .alt-letter { background: #639922; border-color: #639922; color: #fff; }
+.alt-btn.correct .alt-text { color: #27500A; font-weight: 600; }
+.alt-btn.wrong { background: #FCEBEB; border-color: #E24B4A; }
+.alt-btn.wrong .alt-letter { background: #E24B4A; border-color: #E24B4A; color: #fff; }
+.alt-btn.wrong .alt-text { color: #791F1F; }
+.feedback { display: none; border-radius: 10px; padding: 1rem 1.25rem; font-size: 14px; line-height: 1.75; margin-bottom: 1rem; }
+.feedback.show { display: block; }
+.feedback.acerto { background: #EAF3DE; border: 1px solid #97C459; color: #27500A; }
+.feedback.erro { background: #FCEBEB; border: 1px solid #F09595; color: #791F1F; }
+.fundamento-box { display: none; border-radius: 10px; padding: 1rem 1.25rem; font-size: 13px; line-height: 1.8; color: #0f1f3d; border-left: 3px solid #1a3a6b; background: #e6edf8; margin-bottom: 1rem; }
+.fundamento-box.show { display: block; }
+.fundamento-box h4 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #1a3a6b; margin-bottom: 0.6rem; }
+.caqui-box { display: none; border-radius: 10px; padding: 1rem 1.25rem; font-size: 13px; line-height: 1.8; color: #5a3e00; border-left: 3px solid #e8a000; background: #fff8e6; margin-bottom: 1rem; }
+.caqui-box.show { display: block; }
+.caqui-box h4 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #b87300; margin-bottom: 0.6rem; }
+.card-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 0.5rem; }
+.btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { background: transparent; border: 1.5px solid #ddd; border-radius: 8px; padding: 7px 16px; font-size: 13px; font-family: inherit; color: #666; cursor: pointer; transition: all 0.15s; display: none; }
+.btn.show { display: inline-flex; align-items: center; gap: 5px; }
+.btn.azul { border-color: #4a7bc8; color: #1a3a6b; }
+.btn.azul:hover { background: #e6edf8; }
+.btn.caqui { border-color: #e8a000; color: #b87300; }
+.btn.caqui:hover { background: #fff8e6; }
+.btn:hover { border-color: #1a3a6b; color: #1a3a6b; }
+.status-text { font-size: 12px; color: #aaa; font-style: italic; }
+.pagination { display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem; gap: 10px; }
+.pg-btn { background: #fff; border: 1.5px solid #ddd; border-radius: 9px; padding: 9px 20px; font-size: 14px; font-weight: 600; font-family: inherit; color: #555; cursor: pointer; transition: all 0.15s; }
+.pg-btn:hover { border-color: #1a3a6b; color: #1a3a6b; }
+.pg-btn:disabled { opacity: 0.3; cursor: default; }
+.pg-btn.primary { background: #1a3a6b; border-color: #1a3a6b; color: #fff; }
+.pg-btn.primary:hover { background: #122a52; }
+.pg-info { font-size: 13px; color: #aaa; }
+@media (max-width: 600px) { body { padding: 1rem 0.75rem; } .q-card { padding: 1.25rem; } .page-title { font-size: 20px; } }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <span class="tema-badge">📌 Banco de Questões OAB — Processo Civil</span>
+  <h1 class="page-title">Procedimentos Especiais</h1>
+  <p class="page-sub">30 questões — Exame de Ordem + inéditas no estilo FGV, atualizado com a Res. CNJ 571/2024</p>
+</div>
+
+<div class="score-bar">
+  <div class="score-item"><div class="score-num" id="sc-total">0</div><div class="score-label">Respondidas</div></div>
+  <div class="score-item"><div class="score-num acertos" id="sc-acertos">0</div><div class="score-label">Acertos</div></div>
+  <div class="score-item"><div class="score-num erros" id="sc-erros">0</div><div class="score-label">Erros</div></div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-label" id="progress-label">0 de 13 respondidas</div>
+  </div>
+</div>
+
+<div class="nav-wrap" id="nav-wrap"></div>
+<div class="container" id="questions-container"></div>
+<div class="container">
+  <div class="pagination">
+    <button class="pg-btn" id="btn-prev" onclick="navPage(-1)">← Anterior</button>
+    <span class="pg-info" id="pg-info">1 de 13</span>
+    <button class="pg-btn primary" id="btn-next" onclick="navPage(1)">Próxima →</button>
+  </div>
+</div>
+
+<script>
+const QUESTOES = [
+
+  {
+    num: 1, exame: "XXXIX Exame de Ordem Unificado — 2023",
+    titulo: "Ação de Exigir Contas — Forma de Apresentação",
+    enunciado: "Samuel ajuizou ação de exigir contas contra Maria, requerendo sua citação para que as preste ou ofereça contestação, no prazo de 15 (quinze) dias úteis. Em sua petição inicial, Samuel alegou que, por força de contrato de mandato, teria confiado a administração de recursos próprios a Maria, que, no entanto, não prestou regularmente contas de forma extrajudicial, conforme entre si acordado. Em que pese Maria tenha oferecido contestação à ação, o juiz julgou procedente o pedido, condenando Maria a prestar as contas, no prazo de 15 (quinze) dias úteis.",
+    comando: "Sobre a situação hipotética descrita, assinale a afirmativa correta.",
+    gabarito: "D",
+    alternativas: {
+      A: "Caso Maria deixe de prestar as contas no prazo assinalado de 15 (quinze) dias úteis, Samuel será intimado a apresentá-las, não podendo o juiz determinar a realização de perícia para sua conferência.",
+      B: "Ainda que Maria deixe de prestar as contas no prazo assinalado de 15 (quinze) dias úteis, lhe será lícito impugnar as contas que venham a ser apresentadas por Samuel.",
+      C: "Maria poderá interpor recurso de apelação contra a sentença, ao fundamento de que o prazo previsto em lei para a prestação de contas é de 30 (trinta), e não 15 (quinze) dias úteis, como assinalado pelo juiz.",
+      D: "Caso Maria venha a prestar as contas, deverá fazê-lo na forma adequada, especificando-se as receitas, a aplicação das despesas e os investimentos, se houver."
+    },
+    feedbacks: {
+      A: "Incorreta. Se o réu não apresentar as contas no prazo, o autor as apresentará em 15 dias, podendo o juiz SIM determinar exame pericial, se necessário (art. 550, §6º, CPC).",
+      B: "Incorreta. É exatamente o contrário: se o réu (condenado a prestar contas) não o fizer no prazo, perde o direito de impugnar as que o autor apresentar (art. 550, §5º, CPC) — é um efeito muito forte da revelia nesse procedimento.",
+      C: "Incorreta. O prazo legal para a prestação de contas após a condenação é de 15 dias, não 30 (art. 550, §5º, CPC).",
+      D: "Correta! O art. 551 do CPC exige que as contas do réu sejam apresentadas na forma adequada, especificando receitas, aplicação de despesas e investimentos, se houver."
+    },
+    fundamento: "Arts. 550 e 551, CPC: a ação de exigir contas é bifásica. Na 2ª fase, quem apresenta as contas (autor ou réu, conforme o caso) deve fazê-lo de forma técnica e discriminada — não basta apresentar um número final.",
+    caqui: "Decore o efeito-bomba do art. 550, §5º: réu condenado que não presta contas no prazo perde o direito de brigar pelas contas que o autor apresentar depois. É revelia com dentes."
+  },
+  {
+    num: 2, exame: "Questão inédita (estilo FGV)",
+    titulo: "Consignação em Pagamento — Insuficiência do Depósito",
+    enunciado: "Carlos ajuizou ação de consignação em pagamento contra seu credor Ronaldo, depositando em juízo o valor que entendia devido. Em contestação, Ronaldo alegou que o depósito não era integral, indicando o montante que entendia correto — uma diferença de R$ 3.000,00 em relação ao valor depositado por Carlos.",
+    comando: "Sobre a situação descrita, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "B",
+    alternativas: {
+      A: "A alegação de insuficiência do depósito é sempre admissível, mesmo que Ronaldo não indique o montante que entende devido.",
+      B: "É lícito a Carlos completar o depósito em 10 (dez) dias, salvo se a prestação corresponder a obrigação cujo inadimplemento acarrete a rescisão do contrato.",
+      C: "Ronaldo somente poderá levantar o valor já depositado após o trânsito em julgado da sentença que resolver a controvérsia sobre a diferença.",
+      D: "A alegação de insuficiência do depósito impede que a ação de consignação prossiga, devendo ser extinta sem resolução do mérito."
+    },
+    feedbacks: {
+      A: "Incorreta. A alegação de insuficiência do depósito SÓ é admissível se o réu indicar o montante que entende devido (art. 545, §1º, CPC).",
+      B: "Correta! Alegada a insuficiência (com indicação do valor), é lícito ao autor completar o depósito em 10 dias, salvo se a prestação for daquelas cujo inadimplemento acarreta rescisão contratual (art. 545, §2º, CPC).",
+      C: "Incorreta. O réu pode levantar DESDE LOGO a quantia ou coisa depositada, com liberação parcial do autor, prosseguindo o processo apenas quanto à parcela controvertida (art. 545, §3º, CPC) — não precisa esperar o trânsito em julgado.",
+      D: "Incorreta. A alegação de insuficiência não extingue o processo; ele prossegue quanto à parcela controvertida, e o autor ainda pode completar o depósito."
+    },
+    fundamento: "Art. 545, §§1º a 3º, CPC — regras sobre insuficiência do depósito na consignação em pagamento.",
+    caqui: "Insuficiência de depósito não é motim: o réu levanta o que já foi depositado (recebe parcial), o autor completa em 10 dias, e a briga continua só sobre a diferença."
+  },
+  {
+    num: 3, exame: "Questão inédita (estilo FGV)",
+    titulo: "Consignação em Pagamento — Recusa Extrajudicial e Prazo para Ação",
+    enunciado: "Fabiana tentou pagar sua dívida depositando o valor em estabelecimento bancário oficial, cientificando o credor Bruno por carta com aviso de recebimento, nos termos do art. 539, §1º, do CPC. Bruno manifestou recusa por escrito ao banco, 20 dias após o retorno do aviso de recebimento.",
+    comando: "A respeito do prazo de que dispõe Fabiana para ajuizar a ação de consignação, assinale a afirmativa correta.",
+    gabarito: "A",
+    alternativas: {
+      A: "Fabiana poderá propor a ação de consignação dentro de 1 (um) mês, contado da recusa, instruindo a inicial com a prova do depósito e da recusa.",
+      B: "Fabiana perdeu o direito de propor a ação, já que a recusa deveria ter sido manifestada judicialmente, e não ao estabelecimento bancário.",
+      C: "Fabiana tem o prazo de 5 (cinco) dias para propor a ação, sob pena de o depósito ficar sem efeito.",
+      D: "O depósito bancário extrajudicial não produz qualquer efeito jurídico, sendo indispensável o depósito judicial desde o início."
+    },
+    feedbacks: {
+      A: "Correta! Ocorrendo a recusa, manifestada por escrito ao estabelecimento bancário, a ação de consignação pode ser proposta dentro de 1 mês, instruída com a prova do depósito e da recusa (art. 539, §3º, CPC).",
+      B: "Incorreta. A recusa extrajudicial ao próprio estabelecimento bancário é exatamente o modelo previsto em lei (art. 539, §2º, CPC) — não precisa ser judicial nessa fase prévia.",
+      C: "Incorreta. O prazo é de 1 (um) mês, não de 5 dias — o prazo de 5 dias é para o depósito na petição inicial (art. 542, I), não para propor a ação após a recusa extrajudicial.",
+      D: "Incorreta. O depósito extrajudicial prévio em banco oficial é expressamente previsto e válido (art. 539, §1º, CPC), sendo inclusive pressuposto para a fase seguinte."
+    },
+    fundamento: "Art. 539, §§1º a 4º, CPC — consignação extrajudicial prévia em dinheiro, prazo de recusa de 10 dias e prazo de 1 mês para propor a ação após a recusa.",
+    caqui: "Consignação em dinheiro é sempre em duas fases: primeiro tenta no banco (10 dias pro credor recusar), se recusar, 1 mês pra virar processo."
+  },
+  {
+    num: 4, exame: "Questão inédita (estilo FGV)",
+    titulo: "Ações Possessórias — Fungibilidade",
+    enunciado: "Adalberto ajuizou ação de manutenção de posse contra Rogério, alegando turbação. Ao longo da instrução, ficou demonstrado que, na verdade, houve esbulho possessório (perda integral da posse), e não mera turbação.",
+    comando: "Sobre a possibilidade de o juiz conceder a proteção possessória adequada (reintegração), assinale a afirmativa correta.",
+    gabarito: "C",
+    alternativas: {
+      A: "O juiz está impedido de conceder a reintegração de posse, devendo extinguir o processo sem resolução do mérito por inadequação da via eleita.",
+      B: "O juiz somente poderá conceder a reintegração se Adalberto aditar a petição inicial e reiniciar o processo desde a citação.",
+      C: "A propositura de uma ação possessória em vez de outra não obsta a que o juiz conheça do pedido e outorgue a proteção legal correspondente àquela cujos pressupostos estejam provados.",
+      D: "O juiz deve julgar improcedente o pedido, cabendo a Adalberto ajuizar nova ação, agora de reintegração de posse, em processo autônomo."
+    },
+    feedbacks: {
+      A: "Incorreta. O CPC consagra exatamente o oposto: a fungibilidade entre as possessórias evita a extinção do processo por erro na escolha do nome da ação.",
+      B: "Incorreta. Não é necessário reiniciar o processo — o juiz aproveita o processo em curso e concede a proteção cabível.",
+      C: "Correta! Art. 554, caput, CPC: a fungibilidade das possessórias permite que o juiz conceda a proteção adequada (reintegração), mesmo tendo sido ajuizada ação de manutenção, desde que provados os pressupostos.",
+      D: "Incorreta. Não há necessidade de nova ação autônoma — a fungibilidade existe exatamente para evitar esse tipo de re-litigância."
+    },
+    fundamento: "Art. 554, caput, CPC — princípio da fungibilidade das ações possessórias.",
+    caqui: "Turbação ou esbulho, manutenção ou reintegração — não importa o nome que você deu à ação. Provado o fato, o juiz dá a proteção certa. É a fungibilidade das possessórias."
+  },
+  {
+    num: 5, exame: "Questão inédita (estilo FGV)",
+    titulo: "Ações Possessórias — Litígio Coletivo (Grande Número de Pessoas)",
+    enunciado: "Determinada área urbana é ocupada por centenas de famílias. O proprietário do imóvel ajuizou ação de reintegração de posse contra os ocupantes, alegando esbulho.",
+    comando: "Sobre a citação nesse litígio possessório coletivo, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "B",
+    alternativas: {
+      A: "Todos os ocupantes deverão ser citados pessoalmente, sendo vedada a citação por edital em qualquer hipótese, sob pena de nulidade.",
+      B: "Serão feitas a citação pessoal dos ocupantes que forem encontrados no local e a citação por edital dos demais, com intimação do Ministério Público e, se houver hipossuficientes, da Defensoria Pública.",
+      C: "Basta a citação por edital de todos os ocupantes, sendo dispensada a citação pessoal ainda que os ocupantes sejam facilmente localizados no local.",
+      D: "A citação deve ser feita exclusivamente por meio eletrônico, nos termos das regras gerais de citação do procedimento comum, não havendo regra especial para litígios possessórios coletivos."
+    },
+    feedbacks: {
+      A: "Incorreta. A citação por edital É admitida para os ocupantes não encontrados no local, exatamente para viabilizar o litígio coletivo.",
+      B: "Correta! Art. 554, §1º, CPC: citação pessoal dos ocupantes encontrados no local + citação por edital dos demais, com intimação do MP e, se houver parte hipossuficiente, da Defensoria Pública.",
+      C: "Incorreta. A regra é o oposto: primeiro tenta a citação pessoal de quem for encontrado; só os não encontrados são citados por edital.",
+      D: "Incorreta. Existe regra especial expressa (art. 554, §§1º a 4º, CPC) para esse tipo de litígio coletivo, que não segue simplesmente as regras gerais do procedimento comum."
+    },
+    fundamento: "Art. 554, §§1º e 2º, CPC — regras de citação em litígio possessório coletivo (grande número de pessoas).",
+    caqui: "Litígio coletivo por posse: o oficial de justiça vai UMA VEZ ao local citar quem encontrar pessoalmente; quem não for encontrado, vai por edital. MP sempre intimado; Defensoria, se tiver hipossuficiente."
+  },
+  {
+    num: 6, exame: "Questão inédita (estilo FGV)",
+    titulo: "Ações Possessórias — Vedação à Exceção de Domínio",
+    enunciado: "Em ação possessória movida por Joana contra Ricardo, este último apresentou contestação alegando ser o legítimo proprietário do imóvel, com escritura registrada, razão pela qual entende que a posse deveria ser reconhecida em seu favor.",
+    comando: "Sobre a defesa apresentada por Ricardo, assinale a afirmativa correta.",
+    gabarito: "D",
+    alternativas: {
+      A: "A alegação de propriedade é suficiente, por si só, para afastar a manutenção ou a reintegração de posse em favor de Joana.",
+      B: "Na pendência da ação possessória, é lícito a Ricardo propor ação de reconhecimento do domínio no mesmo juízo, ainda que em face da própria Joana.",
+      C: "Ricardo deverá necessariamente desistir da ação possessória e ajuizar ação petitória (reivindicatória), pois as duas ações não podem tramitar em separado.",
+      D: "Não obsta à manutenção ou à reintegração de posse a alegação de propriedade ou de outro direito sobre a coisa; a discussão sobre domínio é, em regra, vedada na pendência da possessória."
+    },
+    feedbacks: {
+      A: "Incorreta. É exatamente o oposto: a alegação de propriedade NÃO obsta a proteção possessória (art. 557, caput, CPC) — posse e propriedade são discussões distintas.",
+      B: "Incorreta. Na pendência de ação possessória, é vedado ao autor e ao réu propor ação de reconhecimento do domínio, EXCETO se a pretensão for deduzida em face de terceira pessoa — não da parte contrária (art. 557, parágrafo único, CPC).",
+      C: "Incorreta. Não há essa obrigação; as duas ações (possessória e petitória) podem, em tese, coexistir, mas a discussão do domínio dentro da própria possessória é que é vedada.",
+      D: "Correta! Art. 557, caput, CPC — a alegação de propriedade não impede a proteção possessória; é a chamada vedação à exceção de domínio (exceptio proprietatis)."
+    },
+    fundamento: "Art. 557, caput e parágrafo único, CPC — vedação à discussão de domínio na pendência de ação possessória.",
+    caqui: "Posse é posse, propriedade é propriedade. Na possessória, ninguém discute quem é 'dono de verdade' — só quem tinha a posse e quem tirou dela."
+  },
+  {
+    num: 7, exame: "Questão inédita (estilo FGV)",
+    titulo: "Ação de Divisão e Demarcação de Terras Particulares",
+    enunciado: "Marcelo é proprietário de um imóvel rural cujos limites com o terreno vizinho, de Antônia, estão apagados há anos, gerando dúvidas sobre onde termina a propriedade de cada um. Ao mesmo tempo, Marcelo é condômino de outro imóvel rural, em conjunto com dois irmãos, e deseja que esse segundo imóvel seja dividido entre os consortes.",
+    comando: "Sobre as ações cabíveis, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "A",
+    alternativas: {
+      A: "Cabe a Marcelo, como proprietário, a ação de demarcação em relação ao imóvel confinante com o de Antônia, e, como condômino, a ação de divisão em relação ao imóvel em condomínio com os irmãos — sendo lícita a cumulação dessas ações, caso ambas se refiram ao mesmo processo.",
+      B: "Marcelo não pode ajuizar ação de demarcação, pois essa ação é privativa do condômino, e não do proprietário exclusivo.",
+      C: "A demarcação e a divisão jamais poderão ser realizadas por escritura pública, sendo sempre indispensável a via judicial, ainda que todos os interessados sejam capazes e concordes.",
+      D: "Tratando-se de imóvel georreferenciado com averbação no registro de imóveis, a realização de prova pericial é sempre obrigatória, não podendo o juiz dispensá-la."
+    },
+    feedbacks: {
+      A: "Correta! Art. 569, CPC: cabe ao proprietário a ação de demarcação (estremar prédios confinantes) e ao condômino a ação de divisão (estremar quinhões); é lícita a cumulação dessas ações (art. 570, CPC), processando-se primeiro a demarcação.",
+      B: "Incorreta. A demarcação é exatamente a ação do PROPRIETÁRIO contra o confinante — não do condômino, que usa a ação de divisão.",
+      C: "Incorreta. A demarcação e a divisão PODEM ser realizadas por escritura pública, desde que maiores, capazes e concordes todos os interessados (art. 571, CPC).",
+      D: "Incorreta. Tratando-se de imóvel georreferenciado com averbação no registro de imóveis, o juiz PODE dispensar a prova pericial (art. 573, parágrafo único, CPC) — não é obrigatória nesse caso."
+    },
+    fundamento: "Arts. 569 a 573, CPC — ação de demarcação (proprietário) e ação de divisão (condômino), cumulação, escritura pública e dispensa de perícia em imóvel georreferenciado.",
+    caqui: "Demarcação é do PROPRIETÁRIO contra o vizinho (fixar limites). Divisão é do CONDÔMINO contra os outros donos (separar quinhões). Pode cumular as duas — mas primeiro demarca, depois divide."
+  },
+  {
+    num: 8, exame: "Questão inédita (estilo FGV)",
+    titulo: "Inventário — Testamento e a Resolução CNJ 571/2024",
+    enunciado: "Falecido o autor da herança, foi localizado testamento válido, já devidamente aberto e registrado em juízo, sem qualquer impugnação. Todos os herdeiros são maiores, capazes e estão de pleno acordo quanto à partilha, desejando evitar o processo judicial.",
+    comando: "Considerando a regra do art. 610 do CPC e o entendimento consolidado pela Resolução CNJ 571/2024, assinale a afirmativa correta.",
+    gabarito: "C",
+    alternativas: {
+      A: "A existência de testamento impõe, em qualquer hipótese, a via judicial, sendo absolutamente vedado o inventário por escritura pública quando há testamento.",
+      B: "Somente é possível o inventário extrajudicial se o testamento for revogado antes da abertura da sucessão, o que não é o caso.",
+      C: "É possível o inventário extrajudicial, por escritura pública, mesmo havendo testamento, desde que já aberto e registrado (ou autorizado pelo juízo competente) e havendo herdeiros capazes e concordes, assistidos por advogado.",
+      D: "A presença de testamento é irrelevante para a escolha da via judicial ou extrajudicial, que depende exclusivamente da existência de herdeiro incapaz."
+    },
+    feedbacks: {
+      A: "Incorreta. Essa era a leitura puramente literal do art. 610, caput, mas a Resolução CNJ 571/2024, consolidando entendimento do STJ, passou a admitir exceções a essa regra.",
+      B: "Incorreta. Não é necessário revogar o testamento — a exceção construída pela Resolução CNJ 571/2024 exige que o testamento já tenha sido aberto/registrado (ou haja autorização do juízo), não sua revogação.",
+      C: "Correta! A Resolução CNJ 571/2024 passou a admitir inventário extrajudicial mesmo com testamento, desde que já aberto/registrado (ou autorizado expressamente pelo juízo competente) e havendo herdeiros capazes e concordes, assistidos por advogado.",
+      D: "Incorreta. A presença de testamento É relevante — é justamente uma das duas hipóteses do caput do art. 610 que, em regra, exigem via judicial, ressalvada a exceção da Resolução CNJ 571/2024."
+    },
+    fundamento: "Art. 610, caput e §1º, CPC, e Resolução CNJ 571/2024 (consolidando entendimento do STJ) — flexibilização da exigência de inventário judicial em caso de testamento.",
+    caqui: "Antes: testamento = sempre judicial, ponto final. Hoje: testamento já aberto/registrado + todos capazes e concordes = pode ir pro cartório. Fique de olho nessa mudança, ela é recente e é pegadinha na certa."
+  },
+  {
+    num: 9, exame: "Questão inédita (estilo FGV)",
+    titulo: "Inventário — Ordem de Nomeação do Inventariante",
+    enunciado: "Após o falecimento de Osvaldo, sobreviveram sua companheira Rita — que convivia com ele até a data do óbito — e dois filhos maiores, nenhum deles na posse ou administração do espólio até o momento da abertura do inventário.",
+    comando: "Segundo a ordem legal de nomeação do inventariante prevista no CPC, assinale a afirmativa correta.",
+    gabarito: "A",
+    alternativas: {
+      A: "O juiz deve nomear, em primeiro lugar, Rita, companheira sobrevivente que convivia com Osvaldo ao tempo da morte deste.",
+      B: "O juiz deve nomear, prioritariamente, qualquer um dos filhos, já que os herdeiros têm sempre preferência sobre o cônjuge ou companheiro sobrevivente.",
+      C: "Na ausência de indicação expressa em testamento, o juiz deve nomear diretamente pessoa estranha idônea, evitando conflitos entre os herdeiros.",
+      D: "A nomeação de inventariante segue exclusivamente a ordem cronológica de habilitação nos autos, independentemente do vínculo com o falecido."
+    },
+    feedbacks: {
+      A: "Correta! Art. 617, I, CPC: o cônjuge ou companheiro sobrevivente, desde que estivesse convivendo com o outro ao tempo da morte, é o primeiro da lista de nomeação.",
+      B: "Incorreta. É o contrário: o cônjuge ou companheiro sobrevivente (que convivia com o falecido) vem ANTES dos herdeiros na ordem de nomeação (art. 617, I e II, CPC).",
+      C: "Incorreta. Pessoa estranha idônea é a ÚLTIMA opção da lista (art. 617, VIII, CPC), usada apenas quando não há nenhuma das opções anteriores.",
+      D: "Incorreta. A nomeação segue uma ordem legal específica baseada no vínculo com o falecido (art. 617, CPC), não a ordem de habilitação nos autos."
+    },
+    fundamento: "Art. 617, CPC — ordem de nomeação do inventariante: cônjuge/companheiro convivente em primeiro lugar.",
+    caqui: "Ordem do art. 617: (1) cônjuge/companheiro que convivia até a morte, (2) herdeiro na posse do espólio, (3) qualquer herdeiro, (4) herdeiro menor por representante, (5) testamenteiro, (6) cessionário, (7) inventariante judicial, (8) estranho idôneo — só no último caso."
+  },
+  {
+    num: 10, exame: "Questão inédita (estilo FGV)",
+    titulo: "Inventário — Prazo de Instauração",
+    enunciado: "João faleceu em 10 de janeiro. Seus herdeiros, ainda organizando a documentação necessária, só conseguiram protocolar o requerimento de abertura do inventário em 20 de abril do mesmo ano, sem que houvesse qualquer pedido de prorrogação de prazo ao juízo.",
+    comando: "Sobre o prazo para instauração do inventário, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "B",
+    alternativas: {
+      A: "O prazo para instauração do inventário é de 30 dias, contados da abertura da sucessão, de modo que o requerimento de João foi tempestivo.",
+      B: "O processo de inventário deve ser instaurado dentro de 2 (dois) meses a contar da abertura da sucessão, de modo que o requerimento de João, protocolado após esse prazo sem prorrogação, foi intempestivo.",
+      C: "Não há prazo legal para a instauração do inventário, podendo os herdeiros requerê-lo a qualquer tempo, sem qualquer consequência.",
+      D: "O prazo de instauração é de 12 (doze) meses, sendo o de 2 (dois) meses aplicável apenas ao encerramento do inventário, e não à sua abertura."
+    },
+    feedbacks: {
+      A: "Incorreta. O prazo não é de 30 dias, mas de 2 (dois) meses, contados da abertura da sucessão (art. 611, CPC).",
+      B: "Correta! Art. 611, CPC: o inventário deve ser instaurado dentro de 2 (dois) meses a contar da abertura da sucessão, ultimando-se nos 12 meses subsequentes, podendo o juiz prorrogar de ofício ou a requerimento.",
+      C: "Incorreta. Existe sim prazo legal (2 meses para instaurar, 12 para concluir) — o descumprimento, sem prorrogação, pode gerar consequências como multa fiscal, por exemplo.",
+      D: "Incorreta. Os dois prazos (2 meses e 12 meses) estão no mesmo dispositivo: 2 meses para INSTAURAR e 12 meses subsequentes para ULTIMAR o inventário."
+    },
+    fundamento: "Art. 611, CPC — prazos de instauração (2 meses) e ultimação (12 meses subsequentes) do inventário, prorrogáveis pelo juiz.",
+    caqui: "2 pra começar, 12 pra terminar — e o juiz pode esticar os dois prazos, de ofício ou a pedido. Decore o '2 e 12' junto, sempre caem emparelhados."
+  },
+  {
+    num: 11, exame: "Questão inédita (estilo FGV)",
+    titulo: "Ação Monitória — Prova Escrita",
+    enunciado: "Renata pretende cobrar de Sérgio uma dívida de R$ 50.000,00, mas não possui título executivo. Possui, no entanto, prova oral produzida antecipadamente, nos termos do art. 381 do CPC, que documenta o reconhecimento da dívida por Sérgio.",
+    comando: "Sobre a possibilidade de Renata utilizar essa prova para embasar ação monitória, assinale a afirmativa correta.",
+    gabarito: "A",
+    alternativas: {
+      A: "A prova escrita exigida para a ação monitória pode consistir em prova oral documentada, produzida antecipadamente nos termos do art. 381 do CPC.",
+      B: "A ação monitória exige, obrigatoriamente, documento assinado pelo devedor, sendo vedada a utilização de prova oral documentada, ainda que produzida antecipadamente.",
+      C: "Renata não poderá utilizar essa prova, pois a ação monitória é cabível apenas quando o autor já possui título executivo extrajudicial eivado de vício formal.",
+      D: "A prova oral documentada só pode fundamentar ação monitória se for ratificada por confissão do devedor em juízo, no curso do próprio processo monitório."
+    },
+    feedbacks: {
+      A: "Correta! Art. 700, §1º, CPC: a prova escrita pode consistir em prova oral documentada, produzida antecipadamente nos termos do art. 381.",
+      B: "Incorreta. O CPC expressamente admite prova oral documentada como prova escrita para fins de ação monitória — não exige documento assinado pelo devedor.",
+      C: "Incorreta. A monitória é cabível justamente quando NÃO há título executivo (ou há prova escrita SEM eficácia de título executivo) — não é reservada a títulos com vício formal.",
+      D: "Incorreta. Não há essa exigência de ratificação em juízo; a prova antecipada já produzida nos termos do art. 381 é suficiente por si só."
+    },
+    fundamento: "Art. 700, caput e §1º, CPC — cabimento da ação monitória e prova oral documentada como prova escrita.",
+    caqui: "Monitória não exige título executivo — exige só uma prova escrita 'razoável'. E essa prova pode até ser um depoimento colhido antes, documentado. A régua é mais baixa que muita gente imagina."
+  },
+  {
+    num: 12, exame: "Questão inédita (estilo FGV)",
+    titulo: "Ação Monitória — Efeitos dos Embargos",
+    enunciado: "Em ação monitória, o juiz deferiu a expedição de mandado de pagamento, concedendo ao réu prazo de 15 dias para cumprimento. Dentro do prazo, o réu opôs embargos à ação monitória, fundados em matéria passível de alegação como defesa no procedimento comum.",
+    comando: "Sobre os efeitos da oposição dos embargos, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "D",
+    alternativas: {
+      A: "A oposição dos embargos não produz qualquer efeito suspensivo, podendo o autor promover desde logo o cumprimento do mandado de pagamento.",
+      B: "Os embargos à ação monitória exigem prévia segurança do juízo (garantia), sob pena de não conhecimento.",
+      C: "Não é admissível reconvenção na ação monitória, ainda que o réu tenha oposto embargos tempestivamente.",
+      D: "A oposição dos embargos suspende a eficácia da decisão que deferiu o mandado de pagamento até o julgamento em primeiro grau."
+    },
+    feedbacks: {
+      A: "Incorreta. É exatamente o oposto: a oposição dos embargos SUSPENDE a eficácia da decisão até o julgamento em primeiro grau (art. 702, §4º, CPC).",
+      B: "Incorreta. O réu pode opor embargos independentemente de prévia segurança do juízo (art. 702, caput, CPC) — não há exigência de garantia prévia.",
+      C: "Incorreta. Na ação monitória ADMITE-SE a reconvenção, sendo vedado apenas o oferecimento de reconvenção à reconvenção (art. 702, §6º, CPC).",
+      D: "Correta! Art. 702, §4º, CPC: a oposição dos embargos suspende a eficácia da decisão referida no caput do art. 701 até o julgamento em primeiro grau."
+    },
+    fundamento: "Art. 702, CPC — regras dos embargos à ação monitória: independem de garantia prévia, suspendem a eficácia da decisão, e admitem reconvenção (mas não reconvenção à reconvenção).",
+    caqui: "Embargos na monitória: (1) não precisa garantir o juízo antes, (2) suspendem a eficácia do mandado até julgar em 1º grau, (3) pode reconvir, mas não reconvir da reconvenção."
+  },
+  {
+    num: 13, exame: "Questão inédita (estilo FGV)",
+    titulo: "Tutela e Curatela — Prazo de Compromisso e Escusa",
+    enunciado: "Marcos foi nomeado tutor de seu sobrinho menor, tendo sido intimado da nomeação em 1º de março. Marcos pretende se eximir do encargo, apresentando escusa ao juiz.",
+    comando: "Sobre o prazo de que dispõe Marcos para apresentar a escusa antes de aceitar o encargo, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "C",
+    alternativas: {
+      A: "Marcos tem 15 (quinze) dias, contados da intimação da nomeação, para apresentar a escusa.",
+      B: "Marcos não pode mais apresentar escusa, pois o direito de recusar o encargo se extingue com a simples intimação da nomeação.",
+      C: "Marcos tem 5 (cinco) dias, contados da intimação para prestar compromisso, para apresentar a escusa ao juiz.",
+      D: "O prazo para escusa é de 30 (trinta) dias, por aplicação subsidiária das regras gerais de contestação do procedimento comum."
+    },
+    feedbacks: {
+      A: "Incorreta. O prazo não é de 15 dias, mas de 5 dias, contados da intimação para prestar compromisso (não da simples nomeação).",
+      B: "Incorreta. O tutor pode eximir-se do encargo apresentando escusa dentro do prazo legal — o direito não se extingue automaticamente com a nomeação.",
+      C: "Correta! Art. 760, caput, e art. 761, I, CPC: o tutor/curador pode eximir-se do encargo apresentando escusa em 5 dias, contados, antes de aceitar o encargo, da intimação para prestar compromisso.",
+      D: "Incorreta. Não se aplica o prazo de contestação do procedimento comum; a lei fixa prazo específico de 5 dias para a escusa."
+    },
+    fundamento: "Arts. 760 e 761, CPC — prazo de 5 dias para prestar compromisso ou para apresentar escusa (antes de aceitar o encargo).",
+    caqui: "Tutela/curatela: tudo em 5 dias — 5 dias pra prestar compromisso, 5 dias pra pedir escusa (antes ou depois de assumir), 5 dias pra contestar remoção. Decore o número 5 pra esse capítulo inteiro."
+  },
+  {
+    num: 14, exame: "Questão inédita (estilo FGV)",
+    titulo: "Tutela e Curatela — Recondução ao Encargo",
+    enunciado: "Cessadas as funções de curador de Antônia pelo decurso do prazo em que estava obrigada a servir, ela não requereu a exoneração do encargo dentro dos 10 dias seguintes à expiração do termo.",
+    comando: "Sobre a consequência dessa inércia, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "B",
+    alternativas: {
+      A: "Antônia é automaticamente exonerada do encargo, independentemente de qualquer manifestação judicial.",
+      B: "Antônia entender-se-á reconduzida ao encargo, salvo se o juiz a dispensar.",
+      C: "A ausência de requerimento no prazo gera nulidade de todos os atos praticados por Antônia como curadora até então.",
+      D: "Antônia deverá, obrigatoriamente, ser substituída por pessoa estranha idônea, não sendo possível sua recondução em nenhuma hipótese."
+    },
+    feedbacks: {
+      A: "Incorreta. Não há exoneração automática; ao contrário, a consequência da inércia é a recondução ao encargo.",
+      B: "Correta! Art. 763, caput, CPC: caso o tutor ou curador não requeira a exoneração dentro dos 10 dias seguintes à expiração do termo, entender-se-á reconduzido, salvo se o juiz o dispensar.",
+      C: "Incorreta. A inércia não gera nulidade retroativa dos atos já praticados; a consequência é prospectiva (recondução).",
+      D: "Incorreta. É exatamente o oposto: a regra é a recondução da mesma pessoa, e não a substituição obrigatória por estranho idôneo."
+    },
+    fundamento: "Art. 763, caput, CPC — recondução do tutor/curador que não requer exoneração em 10 dias da expiração do termo.",
+    caqui: "Silêncio nem sempre é ouro: se o tutor/curador não pede pra sair em 10 dias após o prazo acabar, a lei entende que ele topa continuar — reconduzido de ofício, salvo o juiz dispensar."
+  },
+  {
+    num: 15, exame: "Questão inédita (estilo FGV)",
+    titulo: "Consignação em Pagamento — Coisa Indeterminada",
+    enunciado: "Determinado contrato prevê a entrega de uma coisa indeterminada, cabendo ao credor a escolha entre as opções disponíveis. O devedor pretende consignar a coisa, mas o contrato não estabelece prazo para essa escolha.",
+    comando: "Nesse caso, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "A",
+    alternativas: {
+      A: "O credor será citado para exercer o direito de escolha dentro de 5 (cinco) dias, se outro prazo não constar de lei ou do contrato, ou para aceitar que o devedor a faça.",
+      B: "Sendo a coisa indeterminada, a consignação em pagamento é sempre inviável, devendo o devedor ajuizar ação de obrigação de fazer.",
+      C: "O prazo para o credor exercer a escolha é sempre de 15 (quinze) dias, por aplicação analógica do prazo de contestação do procedimento comum.",
+      D: "Cabe exclusivamente ao devedor escolher a coisa, independentemente do que dispuser o contrato sobre a escolha do credor."
+    },
+    feedbacks: {
+      A: "Correta! Art. 543, CPC: se a escolha couber ao credor, ele será citado para exercer o direito em 5 dias (se outro prazo não constar de lei/contrato), ou para aceitar que o devedor a faça, cabendo ao juiz fixar lugar, dia e hora da entrega, sob pena de depósito.",
+      B: "Incorreta. A consignação em pagamento é plenamente cabível também para coisa indeterminada — o CPC tem regra própria para esse cenário (art. 543).",
+      C: "Incorreta. O prazo supletivo é de 5 dias, não 15 — não há aplicação analógica do prazo de contestação nesse ponto.",
+      D: "Incorreta. Se o contrato atribui a escolha ao CREDOR, é ele quem deve ser citado para exercê-la — o devedor só escolhe se o credor não o fizer no prazo."
+    },
+    fundamento: "Art. 543, CPC — consignação de coisa indeterminada quando a escolha cabe ao credor.",
+    caqui: "Coisa indeterminada + escolha do credor: credor é citado, tem 5 dias pra escolher (se a lei/contrato não disser outro prazo), senão o devedor escolhe e entrega no dia/hora que o juiz marcar."
+  },
+  {
+    num: 16, exame: "Questão inédita (estilo FGV)",
+    titulo: "Consignação em Pagamento — Dúvida sobre o Legítimo Credor",
+    enunciado: "Pedro deve determinada quantia, mas há dúvida fundada sobre quem seria o legítimo credor: dois irmãos, Tiago e Bruno, disputam entre si a titularidade do crédito, cada um alegando ser o real destinatário do pagamento.",
+    comando: "Sobre a solução processual cabível, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "B",
+    alternativas: {
+      A: "Pedro deverá aguardar a solução da disputa entre Tiago e Bruno em ação autônoma antes de poder realizar qualquer depósito consignatório.",
+      B: "Pedro requererá o depósito e a citação dos possíveis titulares do crédito para provarem o seu direito; comparecendo mais de um, o juiz declarará efetuado o depósito e extinta a obrigação, prosseguindo o processo unicamente entre os presuntivos credores.",
+      C: "Se nenhum dos irmãos comparecer, Pedro perderá o valor depositado em favor do Estado, sem possibilidade de restituição.",
+      D: "Comparecendo apenas um dos irmãos, o processo deverá ser necessariamente suspenso até que o outro se manifeste, ainda que citado regularmente."
+    },
+    feedbacks: {
+      A: "Incorreta. Pedro não precisa esperar solução prévia; a própria consignação, no CPC, já resolve a dúvida sobre o credor por meio da citação dos presuntivos titulares (art. 547, CPC).",
+      B: "Correta! Art. 547 c/c art. 548, III, CPC: havendo dúvida, o autor deposita e cita os possíveis titulares; comparecendo mais de um, o depósito é declarado efetuado e a obrigação extinta quanto ao devedor, prosseguindo o litígio só entre os credores.",
+      C: "Incorreta. Se ninguém comparecer, o depósito se converte em arrecadação de coisas vagas (art. 548, I, CPC) — não há perda para o Estado nesses termos genéricos, mas segue procedimento próprio de bens vagos.",
+      D: "Incorreta. Comparecendo apenas um pretendente, o juiz decide de plano (art. 548, II, CPC) — não há necessidade de suspender aguardando o outro."
+    },
+    fundamento: "Arts. 547 a 549, CPC — consignação em caso de dúvida sobre o legítimo credor.",
+    caqui: "Dúvida de quem é o credor? Deposita e chama todo mundo pra disputar. Ninguém aparece = vira coisa vaga. Um aparece = juiz resolve na hora. Mais de um = devedor sai da jogada, só os credores continuam brigando."
+  },
+  {
+    num: 17, exame: "Questão inédita (estilo FGV)",
+    titulo: "Ação de Exigir Contas — Cabimento",
+    enunciado: "Vitória confiou a administração de seus investimentos financeiros a Rogério, seu ex-companheiro, durante o período em que viveram juntos. Após o fim da relação, Rogério não presta contas dos valores administrados, apesar de solicitações extrajudiciais reiteradas de Vitória.",
+    comando: "Sobre a ação cabível para que Vitória obtenha essas informações, assinale a afirmativa correta.",
+    gabarito: "A",
+    alternativas: {
+      A: "Vitória, afirmando ser titular do direito de exigir contas, poderá requerer a citação de Rogério para que as preste ou ofereça contestação, no prazo de 15 (quinze) dias.",
+      B: "A ação de exigir contas somente é cabível entre partes ligadas por vínculo societário formal, não abrangendo relações de administração de bens entre ex-companheiros.",
+      C: "Vitória deverá necessariamente ajuizar ação de prestação de contas, procedimento distinto e hoje extinto pelo CPC, sendo o pedido de Vitória, portanto, juridicamente impossível.",
+      D: "A citação de Rogério deve ser feita para que apresente diretamente as contas, sem a possibilidade de oferecimento de contestação nessa fase inicial."
+    },
+    feedbacks: {
+      A: "Correta! Art. 550, caput, CPC: aquele que afirmar ser titular do direito de exigir contas requererá a citação do réu para que as preste ou ofereça contestação, no prazo de 15 dias — cabível sempre que há administração de bens/valores de terceiro, qualquer que seja o vínculo (contratual, familiar etc.).",
+      B: "Incorreta. Não há essa restrição; a ação de exigir contas cabe sempre que alguém administrou bens ou valores de outrem, qualquer que seja a origem do vínculo — inclusive relações pessoais como a descrita.",
+      C: "Incorreta. A 'ação de prestar contas' antiga (do administrador que quer prestar) é que perdeu tratamento como procedimento especial autônomo; a ação de EXIGIR contas (do titular que quer cobrar) continua expressamente prevista nos arts. 550-553, CPC.",
+      D: "Incorreta. O réu tem a opção de prestar as contas OU oferecer contestação (negando o dever de prestar) — a lei dá as duas alternativas na própria citação."
+    },
+    fundamento: "Art. 550, CPC — cabimento amplo da ação de exigir contas, sempre que há administração de bens/valores alheios.",
+    caqui: "Sempre que alguém cuida de dinheiro ou bem de outra pessoa — não importa o motivo — cabe exigir contas. O réu, ao ser citado, escolhe: presta as contas, ou contesta dizendo que não deve nada a ninguém."
+  },
+  {
+    num: 18, exame: "Questão inédita (estilo FGV)",
+    titulo: "Ações Possessórias — Caráter Dúplice",
+    enunciado: "Em ação de manutenção de posse ajuizada por Camila contra Estêvão, este, em sua contestação, alegou que, na verdade, foi ele o ofendido em sua posse pelos próprios atos de Camila, requerendo proteção possessória e indenização pelos prejuízos decorrentes da turbação praticada por ela.",
+    comando: "Sobre a possibilidade dessa defesa de Estêvão, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "C",
+    alternativas: {
+      A: "Estêvão não pode formular esse pedido em contestação, devendo necessariamente ajuizar reconvenção para tanto.",
+      B: "As ações possessórias têm natureza simples, não sendo lícito ao réu formular pedido de proteção possessória em seu favor no mesmo processo.",
+      C: "É lícito a Estêvão, na contestação, alegando que foi o ofendido em sua posse, demandar a proteção possessória e a indenização pelos prejuízos resultantes da turbação ou do esbulho cometido por Camila.",
+      D: "Estêvão somente poderá formular esse pedido se Camila expressamente concordar com a ampliação do objeto do processo."
+    },
+    feedbacks: {
+      A: "Incorreta. Não é necessária reconvenção; a própria contestação já comporta esse pedido, dado o caráter dúplice das ações possessórias.",
+      B: "Incorreta. É exatamente o oposto — as ações possessórias têm natureza DÚPLICE, permitindo que o réu obtenha tutela em seu favor na própria contestação.",
+      C: "Correta! Art. 556, CPC: é lícito ao réu, na contestação, alegando que foi o ofendido em sua posse, demandar a proteção possessória e a indenização pelos prejuízos resultantes da turbação ou esbulho cometido pelo autor.",
+      D: "Incorreta. Não há necessidade de concordância da parte contrária; o caráter dúplice decorre diretamente da lei, independentemente de anuência do autor."
+    },
+    fundamento: "Art. 556, CPC — caráter dúplice das ações possessórias.",
+    caqui: "Possessória é dúplice: o réu não precisa reconvir pra pedir proteção pra si — já pede tudo dentro da própria contestação."
+  },
+  {
+    num: 19, exame: "Questão inédita (estilo FGV)",
+    titulo: "Interdito Proibitório",
+    enunciado: "Uma empresa de mineração tem manifestado publicamente a intenção de iniciar, na semana seguinte, atividades de extração em área sobre a qual Waldir detém a posse mansa e pacífica há vinte anos, sem que qualquer ato de turbação ou esbulho tenha ainda ocorrido.",
+    comando: "Sobre a medida judicial cabível para proteger Waldir, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "D",
+    alternativas: {
+      A: "Waldir só poderá agir depois que a turbação ou o esbulho efetivamente ocorrerem, não havendo tutela possessória de caráter preventivo no CPC.",
+      B: "Waldir deverá ajuizar ação de reintegração de posse, já que a simples ameaça de atividade minerária equivale ao esbulho para fins processuais.",
+      C: "Waldir deverá ajuizar ação de manutenção de posse, cabível tanto para turbação consumada quanto para a mera ameaça de turbação.",
+      D: "Waldir, possuidor que tem justo receio de ser molestado na posse, poderá requerer ao juiz que o segure da turbação ou esbulho iminente, mediante mandado proibitório com pena pecuniária cominada ao réu em caso de transgressão."
+    },
+    feedbacks: {
+      A: "Incorreta. Existe sim tutela preventiva: o interdito proibitório, cabível exatamente para ameaça ainda não concretizada (art. 567, CPC).",
+      B: "Incorreta. A reintegração pressupõe esbulho JÁ consumado (perda da posse); aqui ainda não houve perda alguma, apenas ameaça.",
+      C: "Incorreta. A manutenção de posse pressupõe turbação já ocorrida (posse ainda mantida, mas perturbada); aqui a turbação sequer começou.",
+      D: "Correta! Art. 567, CPC: o interdito proibitório é a ação cabível para o possuidor com justo receio de turbação ou esbulho iminente, ainda não concretizado."
+    },
+    fundamento: "Art. 567, CPC — interdito proibitório: tutela possessória preventiva contra ameaça iminente de turbação ou esbulho.",
+    caqui: "As três possessórias em ordem de gravidade crescente: interdito proibitório (ameaça, nada aconteceu ainda), manutenção (turbação, já incomodou mas não tirou a posse), reintegração (esbulho, já tirou a posse)."
+  },
+  {
+    num: 20, exame: "Questão inédita (estilo FGV)",
+    titulo: "Ações Possessórias — Caução por Falta de Idoneidade Financeira",
+    enunciado: "Após ser reintegrado provisoriamente na posse de um imóvel, o autor da ação possessória teve comprovada, pelo réu, sua manifesta falta de idoneidade financeira para, em caso de sucumbência, responder por eventuais perdas e danos.",
+    comando: "Sobre a providência que o juiz deve adotar nessa hipótese, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "A",
+    alternativas: {
+      A: "O juiz designará ao autor o prazo de 5 (cinco) dias para requerer caução, real ou fidejussória, sob pena de ser depositada a coisa litigiosa, ressalvada a impossibilidade da parte economicamente hipossuficiente.",
+      B: "A reintegração provisória deve ser imediatamente revogada, independentemente de qualquer prazo, tão logo comprovada a falta de idoneidade financeira do autor.",
+      C: "A exigência de caução não se aplica quando o autor já foi reintegrado provisoriamente na posse, sendo medida cabível apenas antes da concessão da liminar.",
+      D: "A parte economicamente hipossuficiente está sempre obrigada a prestar caução, ainda que comprovada sua impossibilidade financeira de fazê-lo."
+    },
+    feedbacks: {
+      A: "Correta! Art. 559, CPC: provada a falta de idoneidade financeira do autor mantido ou reintegrado provisoriamente, o juiz designa prazo de 5 dias para requerer caução, sob pena de depósito da coisa litigiosa, ressalvada a hipossuficiência econômica.",
+      B: "Incorreta. Não há revogação automática; a lei prevê a exigência de caução (ou depósito da coisa) como providência intermediária, não a simples cassação da liminar.",
+      C: "Incorreta. A exigência de caução pode ocorrer 'em qualquer tempo' conforme prova produzida pelo réu, inclusive após a concessão da liminar.",
+      D: "Incorreta. É exatamente o oposto: a parte economicamente hipossuficiente está DISPENSADA da caução, por ressalva expressa da lei."
+    },
+    fundamento: "Art. 559, CPC — caução por falta de idoneidade financeira do autor possessório, com ressalva para hipossuficientes.",
+    caqui: "Reintegrado sem grana pra pagar se perder? O juiz dá 5 dias pra caucionar, senão deposita a coisa em juízo — mas quem é pobre na forma da lei não precisa caucionar nada."
+  },
+  {
+    num: 21, exame: "Questão inédita (estilo FGV)",
+    titulo: "Divisão e Demarcação — Escritura Pública e Georreferenciamento",
+    enunciado: "Dois proprietários confinantes, maiores, capazes e em pleno acordo quanto aos novos limites de seus imóveis, desejam formalizar a demarcação sem recorrer ao Poder Judiciário. O imóvel de um deles, ademais, já é georreferenciado e possui a respectiva averbação no registro de imóveis.",
+    comando: "Sobre as possibilidades legais nesse cenário, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "B",
+    alternativas: {
+      A: "A demarcação exige sempre processo judicial, sendo vedada, em qualquer hipótese, sua realização por escritura pública.",
+      B: "A demarcação poderá ser realizada por escritura pública, já que os interessados são maiores, capazes e concordes; caso a via judicial seja escolhida, o juiz poderá dispensar a prova pericial em razão do georreferenciamento averbado.",
+      C: "O georreferenciamento do imóvel obriga necessariamente à realização de perícia judicial, ainda que os proprietários estejam de pleno acordo.",
+      D: "A via extrajudicial só é cabível para a ação de divisão, jamais para a demarcação, ainda que todos os interessados sejam capazes e concordes."
+    },
+    feedbacks: {
+      A: "Incorreta. O art. 571, CPC, admite expressamente a realização da demarcação (e da divisão) por escritura pública, desde que maiores, capazes e concordes todos os interessados.",
+      B: "Correta! Arts. 571 e 573, parágrafo único, CPC: demarcação por escritura pública é possível com interessados capazes e concordes; havendo georreferenciamento averbado, o juiz PODE dispensar a perícia na via judicial.",
+      C: "Incorreta. É exatamente o oposto: o georreferenciamento com averbação é o que PERMITE a dispensa da perícia, não a torna obrigatória.",
+      D: "Incorreta. O art. 571, CPC, trata igualmente da demarcação E da divisão como passíveis de escritura pública nas mesmas condições."
+    },
+    fundamento: "Arts. 571 e 573, parágrafo único, CPC — via extrajudicial da demarcação/divisão e dispensa de perícia em imóvel georreferenciado.",
+    caqui: "Georreferenciado com averbação = perícia vira opcional pro juiz. Todos capazes e concordes = pode ir direto pro cartório, sem passar pelo Judiciário."
+  },
+  {
+    num: 22, exame: "Questão inédita (estilo FGV)",
+    titulo: "Inventário — Legitimidade Concorrente",
+    enunciado: "Após o falecimento de Otávio, além de seus herdeiros, um credor pessoal de um dos herdeiros manifestou interesse em requerer a abertura do inventário, alegando que precisa da partilha para satisfazer seu crédito.",
+    comando: "Sobre a legitimidade desse credor para requerer o inventário, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "A",
+    alternativas: {
+      A: "O credor do herdeiro tem legitimidade concorrente para requerer o inventário, ao lado do cônjuge/companheiro supérstite, do herdeiro, do legatário, do testamenteiro, do cessionário, do Ministério Público (havendo incapazes) e da Fazenda Pública (havendo interesse).",
+      B: "Somente os herdeiros e o cônjuge supérstite têm legitimidade para requerer o inventário, sendo vedada a legitimidade de terceiros como credores.",
+      C: "O credor do herdeiro só poderá requerer o inventário se todos os demais legitimados expressamente renunciarem a essa prerrogativa.",
+      D: "A legitimidade do credor do herdeiro está condicionada à prévia execução judicial contra este, não bastando a mera alegação de crédito."
+    },
+    feedbacks: {
+      A: "Correta! Art. 616, VI, CPC: o credor do herdeiro, do legatário ou do autor da herança tem legitimidade concorrente para requerer o inventário, ao lado dos demais legitimados do rol legal.",
+      B: "Incorreta. O rol de legitimados concorrentes é amplo (art. 616, CPC) e inclui expressamente o credor do herdeiro, do legatário ou do autor da herança.",
+      C: "Incorreta. Não há essa condição de renúncia prévia dos demais; a legitimidade concorrente significa que qualquer um dos legitimados pode requerer, independentemente dos outros.",
+      D: "Incorreta. A lei não exige execução judicial prévia contra o herdeiro como condição para essa legitimidade concorrente."
+    },
+    fundamento: "Art. 616, CPC — rol de legitimados concorrentes para requerer o inventário, incluindo o credor do herdeiro, do legatário ou do autor da herança.",
+    caqui: "Legitimidade concorrente pro inventário é um time grande: cônjuge/companheiro, herdeiro, legatário, testamenteiro, cessionário, credor de qualquer um deles, MP (se tem incapaz) e Fazenda (se tem interesse)."
+  },
+  {
+    num: 23, exame: "Questão inédita (estilo FGV)",
+    titulo: "Inventário — Atos que Exigem Autorização Judicial",
+    enunciado: "Durante a administração do espólio, o inventariante Ricardo pretende vender um automóvel que integra o acervo hereditário para custear despesas de manutenção dos demais bens.",
+    comando: "Sobre a possibilidade dessa venda, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "D",
+    alternativas: {
+      A: "Ricardo pode alienar o bem livremente, por se tratar de ato de simples administração, dispensada qualquer autorização.",
+      B: "A alienação de bens do espólio é sempre vedada até a partilha final, ainda que haja consenso de todos os herdeiros e autorização judicial.",
+      C: "Basta a concordância verbal dos herdeiros presentes na comarca, sendo dispensável qualquer manifestação judicial.",
+      D: "Ricardo poderá alienar o bem, mas apenas ouvidos os interessados e com autorização do juiz, tratando-se de ato que ultrapassa a simples administração."
+    },
+    feedbacks: {
+      A: "Incorreta. Alienar bens do espólio NÃO é ato de simples administração (esses estão no art. 618, CPC, sem exigir autorização) — é ato que exige autorização judicial (art. 619, I, CPC).",
+      B: "Incorreta. A alienação não é absolutamente vedada; é permitida, mas condicionada à oitiva dos interessados e autorização judicial.",
+      C: "Incorreta. A lei exige formalmente a oitiva dos interessados E a autorização do JUIZ — concordância informal e verbal não substitui essa exigência.",
+      D: "Correta! Art. 619, I, CPC: alienar bens de qualquer espécie exige que o inventariante ouça os interessados e obtenha autorização do juiz, por ultrapassar a simples administração."
+    },
+    fundamento: "Art. 619, I, CPC — atos do inventariante que exigem oitiva dos interessados e autorização judicial (alienar bens, transigir, pagar dívidas, fazer despesas de conservação/melhoramento).",
+    caqui: "Duas categorias de poder do inventariante: os do art. 618 ele faz sozinho (representar, administrar, prestar declarações); os do art. 619 (alienar, transigir, pagar dívida, fazer despesa) precisam ouvir os interessados e ter autorização do juiz."
+  },
+  {
+    num: 24, exame: "Questão inédita (estilo FGV)",
+    titulo: "Inventário — Hipóteses de Remoção do Inventariante",
+    enunciado: "Durante o curso do inventário, apurou-se que o inventariante nomeado vinha suscitando dúvidas manifestamente infundadas e praticando atos com evidente finalidade de retardar o andamento do processo, sem qualquer justificativa razoável.",
+    comando: "Sobre a consequência dessa conduta, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "C",
+    alternativas: {
+      A: "A conduta descrita não configura, por si só, motivo para remoção, sendo necessária a comprovação de dano efetivo e mensurável ao espólio.",
+      B: "O inventariante somente poderá ser removido a pedido de todos os herdeiros em conjunto, não sendo possível a remoção de ofício pelo juiz.",
+      C: "O inventariante será removido de ofício ou a requerimento, entre outras hipóteses, se não der ao inventário andamento regular, suscitar dúvidas infundadas ou praticar atos meramente protelatórios.",
+      D: "A remoção do inventariante, uma vez requerida, deve ser decretada de imediato, sem que se garanta ao inventariante prazo para defesa e produção de provas."
+    },
+    feedbacks: {
+      A: "Incorreta. A própria conduta protelatória e as dúvidas infundadas já são causa autônoma de remoção (art. 622, II, CPC), independentemente de dano patrimonial comprovado.",
+      B: "Incorreta. A remoção pode se dar de ofício pelo juiz OU a requerimento de qualquer interessado — não exige unanimidade dos herdeiros.",
+      C: "Correta! Art. 622, II, CPC: é hipótese expressa de remoção não dar andamento regular, suscitar dúvidas infundadas ou praticar atos meramente protelatórios.",
+      D: "Incorreta. O inventariante tem direito a prazo de 15 dias para se defender e produzir provas antes da decisão do juiz sobre a remoção (art. 623, CPC)."
+    },
+    fundamento: "Arts. 622 e 623, CPC — hipóteses de remoção do inventariante e direito de defesa em 15 dias.",
+    caqui: "Inventariante enrolador tem nome na lei: dúvida infundada e ato protelatório já bastam pra remoção. Mas mesmo assim, ele tem 15 dias pra se defender antes do juiz bater o martelo."
+  },
+  {
+    num: 25, exame: "Questão inédita (estilo FGV)",
+    titulo: "Inventário — Herdeiro Incapaz e a Resolução CNJ 571/2024",
+    enunciado: "Falecido o autor da herança, sobreviveram sua esposa e um filho menor de idade. A viúva pretende buscar a via extrajudicial (escritura pública) para agilizar o inventário, tendo em vista a existência de acordo entre os interessados sobre a partilha.",
+    comando: "Considerando o art. 610, caput, do CPC e o entendimento consolidado pela Resolução CNJ 571/2024, assinale a afirmativa correta.",
+    gabarito: "B",
+    alternativas: {
+      A: "A existência de herdeiro incapaz impede, em qualquer circunstância e sob qualquer condição, a realização de inventário por escritura pública.",
+      B: "A leitura literal do art. 610, caput, exige inventário judicial havendo interessado incapaz; contudo, a Resolução CNJ 571/2024 passou a admitir a via extrajudicial também nesse caso, em regra com a intervenção do Ministério Público e desde que a partilha não prejudique o incapaz.",
+      C: "A presença de herdeiro incapaz é irrelevante para a escolha da via, dependendo exclusivamente da existência de testamento.",
+      D: "A viúva deverá aguardar a maioridade do filho para que o inventário possa ser processado, seja pela via judicial, seja pela extrajudicial."
+    },
+    feedbacks: {
+      A: "Incorreta. Não é mais 'em qualquer circunstância' — a Resolução CNJ 571/2024 abriu exceção regulamentar para herdeiro incapaz, com salvaguardas específicas.",
+      B: "Correta! O caput do art. 610 continua sendo a regra (incapaz = judicial), mas a Resolução CNJ 571/2024, com intervenção do MP e desde que não haja prejuízo ao incapaz, passou a admitir também a via extrajudicial nesse cenário.",
+      C: "Incorreta. A presença de incapaz É uma das duas hipóteses do caput do art. 610 (a outra é o testamento) — não é irrelevante, é justamente o núcleo da regra.",
+      D: "Incorreta. Não há necessidade de aguardar a maioridade; o CPC prevê inclusive a nomeação do herdeiro menor por representante legal (art. 617, IV) para participar do próprio inventário, judicial ou, hoje, também extrajudicial nas condições da Resolução CNJ 571/2024."
+    },
+    fundamento: "Art. 610, caput, CPC, e Resolução CNJ 571/2024 — flexibilização da exigência de inventário judicial em caso de herdeiro incapaz, com intervenção do MP.",
+    caqui: "A mesma lógica do testamento vale pro incapaz: antes só judicial, hoje pode ir pro cartório com o MP de olho, garantindo que o incapaz não saia prejudicado."
+  },
+  {
+    num: 26, exame: "Questão inédita (estilo FGV)",
+    titulo: "Ação Monitória — Fazenda Pública",
+    enunciado: "Um Município figura como réu em ação monitória, tendo o juiz deferido a expedição de mandado de pagamento. O ente público não apresentou embargos no prazo legal.",
+    comando: "Sobre o desdobramento processual nessa hipótese, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "A",
+    alternativas: {
+      A: "Sendo a ré Fazenda Pública e não apresentados os embargos, aplica-se o disposto sobre a remessa necessária, prosseguindo-se o processo nos termos aplicáveis ao cumprimento de sentença contra a Fazenda Pública.",
+      B: "A ação monitória é incabível em face da Fazenda Pública, devendo o processo ser extinto sem resolução do mérito.",
+      C: "A ausência de embargos pela Fazenda Pública gera efeitos idênticos aos da revelia no procedimento comum, dispensando-se qualquer garantia processual adicional em seu favor.",
+      D: "O título executivo se constitui de pleno direito exatamente como ocorreria com um particular, sendo vedada qualquer diferenciação processual em favor do ente público."
+    },
+    feedbacks: {
+      A: "Correta! O CPC admite expressamente ação monitória em face da Fazenda Pública; não apresentados os embargos, aplica-se o disposto sobre a remessa necessária (art. 496, CPC), diferentemente do que ocorreria com particulares.",
+      B: "Incorreta. É admissível ação monitória em face da Fazenda Pública — não há vedação nesse sentido.",
+      C: "Incorreta. Justamente por ser Fazenda Pública, há tratamento diferenciado (remessa necessária), que não existe para o particular revel na mesma hipótese.",
+      D: "Incorreta. Há sim diferenciação: para o particular, a ausência de embargos gera título executivo de pleno direito sem mais formalidades; para a Fazenda, aplica-se a remessa necessária antes de prosseguir."
+    },
+    fundamento: "CPC — cabimento de ação monitória contra a Fazenda Pública e aplicação da remessa necessária (art. 496) na ausência de embargos.",
+    caqui: "Fazenda Pública na monitória tem um 'colchão' a mais: mesmo sem embargar, o processo passa pela remessa necessária antes de virar execução — não é tão automático quanto com particular."
+  },
+  {
+    num: 27, exame: "Questão inédita (estilo FGV)",
+    titulo: "Ação Monitória — Honorários e Isenção de Custas",
+    enunciado: "O juiz, considerando evidente o direito do autor em ação monitória, deferiu a expedição de mandado de pagamento, concedendo ao réu prazo de 15 dias. O réu cumpriu integralmente o mandado dentro do prazo assinalado.",
+    comando: "Sobre os honorários advocatícios e as custas processuais nessa hipótese, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "D",
+    alternativas: {
+      A: "O réu deverá pagar honorários advocatícios de 10% do valor atribuído à causa e arcará normalmente com as custas processuais.",
+      B: "Não há previsão de honorários advocatícios na ação monitória, tratando-se de procedimento gratuito por natureza.",
+      C: "O réu está isento tanto das custas quanto dos honorários advocatícios, caso cumpra o mandado no prazo estabelecido.",
+      D: "O mandado concede ao réu prazo de 15 dias para cumprimento e pagamento de honorários advocatícios de 5% do valor atribuído à causa, sendo o réu isento do pagamento de custas processuais se cumprir o mandado no prazo."
+    },
+    feedbacks: {
+      A: "Incorreta. O percentual de honorários previsto é de 5%, não 10%, e o cumprimento tempestivo do mandado isenta o réu das custas.",
+      B: "Incorreta. Há sim previsão expressa de honorários de 5% do valor da causa, ainda que o réu cumpra o mandado — não é procedimento gratuito.",
+      C: "Incorreta. A isenção prevista em lei é apenas quanto às CUSTAS; os honorários advocatícios de 5% são devidos mesmo que o réu cumpra prontamente o mandado.",
+      D: "Correta! O CPC prevê prazo de 15 dias para cumprimento com pagamento de honorários de 5% do valor da causa, e isenção de custas processuais caso o réu cumpra o mandado no prazo."
+    },
+    fundamento: "Art. 701, CPC — honorários de 5% do valor da causa e isenção de custas para o réu que cumpre o mandado monitório no prazo.",
+    caqui: "Cumpriu a monitória rapidinho? Isenta de custas, mas os honorários de 5% são devidos do mesmo jeito — não tem almoço grátis nem pro réu obediente."
+  },
+  {
+    num: 28, exame: "Questão inédita (estilo FGV)",
+    titulo: "Ação Monitória — Multa por Má-Fé",
+    enunciado: "Constatou-se, ao final do processo, que o autor havia ajuizado a ação monitória de forma indevida e de má-fé, sem qualquer base factual para o crédito alegado, causando prejuízo processual ao réu.",
+    comando: "Sobre a consequência dessa conduta, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "B",
+    alternativas: {
+      A: "A má-fé na propositura da ação monitória gera apenas responsabilidade por perdas e danos em ação autônoma, não havendo previsão de multa no próprio processo monitório.",
+      B: "O juiz condenará o autor de ação monitória proposta indevidamente e de má-fé ao pagamento, em favor do réu, de multa de até 10% sobre o valor da causa.",
+      C: "A multa por má-fé na ação monitória é fixa, sempre correspondente a 20% do valor da causa, sem margem de dosimetria pelo juiz.",
+      D: "Somente o réu pode ser condenado por má-fé na ação monitória, jamais o autor, dada a presunção de boa-fé que acompanha todo pedido inicial."
+    },
+    feedbacks: {
+      A: "Incorreta. Há previsão expressa de multa dentro do próprio processo monitório, não sendo necessária ação autônoma.",
+      B: "Correta! O CPC prevê que o juiz condenará o autor que propuser ação monitória indevidamente e de má-fé ao pagamento de multa de até 10% do valor da causa, em favor do réu.",
+      C: "Incorreta. A multa não é fixa em 20%; é de ATÉ 10% do valor da causa, com dosimetria do juiz conforme a gravidade da conduta.",
+      D: "Incorreta. Tanto o autor de má-fé quanto o réu que de má-fé opuser embargos podem ser condenados a multa de até 10% do valor da causa — a lei prevê os dois cenários simetricamente."
+    },
+    fundamento: "CPC — multas de até 10% do valor da causa, tanto para o autor que propõe monitória indevidamente de má-fé quanto para o réu que embarga de má-fé.",
+    caqui: "Monitória de má-fé tem multa nos dois sentidos: autor que inventa dívida paga até 10% pro réu; réu que embarga só pra enrolar paga até 10% pro autor."
+  },
+  {
+    num: 29, exame: "Questão inédita (estilo FGV)",
+    titulo: "Tutela e Curatela — Remoção do Tutor ou Curador",
+    enunciado: "Constatou-se má administração dos bens do tutelado por parte do tutor nomeado, o que motivou o Ministério Público a requerer sua remoção do encargo.",
+    comando: "Sobre o procedimento a ser observado, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "C",
+    alternativas: {
+      A: "A remoção do tutor, uma vez requerida pelo Ministério Público, deve ser decretada de plano, sem qualquer oportunidade de defesa.",
+      B: "Apenas os familiares do tutelado podem requerer a remoção do tutor, sendo vedada a iniciativa do Ministério Público nesse tipo de incidente.",
+      C: "O tutor será citado para contestar a arguição de remoção no prazo de 5 (cinco) dias, findo o qual observar-se-á o procedimento comum; em caso de extrema gravidade, o juiz poderá suspendê-lo do exercício de suas funções, nomeando substituto interino.",
+      D: "A suspensão do tutor de suas funções, mesmo em caso de extrema gravidade, somente pode ocorrer após o trânsito em julgado da sentença que decretar sua remoção definitiva."
+    },
+    feedbacks: {
+      A: "Incorreta. É assegurado ao tutor prazo de 5 dias para contestar a arguição de remoção, seguindo-se o procedimento comum — não há decretação sumária sem defesa.",
+      B: "Incorreta. Incumbe ao Ministério Público OU a quem tenha legítimo interesse requerer a remoção — o MP tem legitimidade expressa, especialmente por seu papel de fiscal da proteção de incapazes.",
+      C: "Correta! O tutor/curador é citado para contestar em 5 dias, seguindo-se o procedimento comum; em extrema gravidade, o juiz pode suspendê-lo desde logo, nomeando substituto interino, sem esperar o desfecho final.",
+      D: "Incorreta. Justamente o contrário: a suspensão cautelar em caso de extrema gravidade é medida IMEDIATA, exatamente para não esperar o trânsito em julgado, que poderia demorar e prejudicar o tutelado."
+    },
+    fundamento: "CPC (arts. 759 a 763) — procedimento de remoção do tutor/curador: legitimidade do MP, contestação em 5 dias e suspensão cautelar em caso de extrema gravidade.",
+    caqui: "Remoção de tutor/curador não é decreto instantâneo: ele tem 5 dias pra se defender. Mas se a situação for grave, o juiz não espera — suspende na hora e bota um substituto interino."
+  },
+  {
+    num: 30, exame: "Questão inédita (estilo FGV)",
+    titulo: "Tutela e Curatela — Prestação de Contas ao Final do Encargo",
+    enunciado: "Encerrada a curatela de Amélia, em razão do falecimento da interditada, seu antigo curador pretende simplesmente arquivar os documentos relativos à administração dos bens, sem qualquer prestação formal de contas, alegando que a curatela já se extinguiu.",
+    comando: "Sobre essa pretensão, à luz do CPC, assinale a afirmativa correta.",
+    gabarito: "A",
+    alternativas: {
+      A: "Cessada a curatela, é indispensável a prestação de contas pelo curador, na forma da lei civil, não sendo suficiente o mero arquivamento dos documentos.",
+      B: "A prestação de contas é dispensável quando a curatela se extingue por morte do interditado, hipótese em que os documentos podem ser simplesmente arquivados.",
+      C: "A obrigação de prestar contas só existe durante o exercício da curatela, extinguindo-se automaticamente com o encerramento do encargo, ainda que por morte do interditado.",
+      D: "A prestação de contas, quando devida, pode ser substituída por uma simples declaração do curador de que administrou bem os bens, sem necessidade de comprovação documental."
+    },
+    feedbacks: {
+      A: "Correta! O CPC prevê expressamente que, cessada a tutela ou a curatela, é indispensável a prestação de contas pelo tutor ou pelo curador, na forma da lei civil — independentemente do motivo da cessação.",
+      B: "Incorreta. Não há essa dispensa por morte do interditado; a prestação de contas continua indispensável, sendo devida ao espólio/sucessores.",
+      C: "Incorreta. É exatamente o oposto: a obrigação de prestar contas SURGE (ou se conclui) justamente com o encerramento do encargo — não desaparece com ele.",
+      D: "Incorreta. A prestação de contas exige comprovação documental (receitas, despesas, investimentos), não bastando mera declaração genérica do curador."
+    },
+    fundamento: "CPC (art. 763) — indispensabilidade da prestação de contas ao final da tutela ou curatela, na forma da lei civil.",
+    caqui: "Curatela acabou, seja por qual motivo for (até morte do interditado): tem que prestar contas, documentadas, sempre. Não existe 'já era, esquece'."
+  }
+];
+
+let current = 0;
+const estado = Array(QUESTOES.length).fill(null);
+
+function init() {
+  const nav = document.getElementById('nav-wrap');
+  const container = document.getElementById('questions-container');
+  QUESTOES.forEach((q, i) => {
+    const nb = document.createElement('button');
+    nb.className = 'nav-btn' + (i === 0 ? ' active' : '');
+    nb.textContent = i + 1;
+    nb.onclick = () => goTo(i);
+    nb.id = 'nav-' + i;
+    nav.appendChild(nb);
+    const card = document.createElement('div');
+    card.className = 'q-card' + (i === 0 ? ' visible' : '');
+    card.id = 'card-' + i;
+    card.innerHTML = buildCard(q, i);
+    container.appendChild(card);
+  });
+  updatePagination();
+  updateScore();
+}
+
+function buildCard(q, i) {
+  const alts = Object.entries(q.alternativas).map(([letra, texto]) =>
+    `<button class="alt-btn" onclick="responder(${i}, '${letra}', this)" data-letra="${letra}">
+      <span class="alt-letter">${letra}</span>
+      <span class="alt-text">${texto}</span>
+    </button>`
+  ).join('');
+  return `
+    <div class="q-header">
+      <span class="q-num">Questão ${q.num}</span>
+      ${q.exame ? `<span class="q-exame">${q.exame}</span>` : ''}
+    </div>
+    <h2 class="q-titulo">${q.titulo}</h2>
+    <div class="enunciado">${q.enunciado}</div>
+    <p class="comando">${q.comando}</p>
+    <div class="alternativas" id="alts-${i}">${alts}</div>
+    <div class="feedback" id="fb-${i}"></div>
+    <div class="fundamento-box" id="fund-${i}">
+      <h4>📖 Fundamento legal</h4>
+      ${q.fundamento}
+    </div>
+    <div class="caqui-box" id="caqui-${i}">
+      <h4>🍊 Explicação didática do Professor Caqui</h4>
+      ${q.caqui}
+    </div>
+    <div class="card-actions">
+      <div class="btn-group">
+        <button class="btn azul" id="btn-fund-${i}" onclick="toggleFund(${i})">Ver fundamento legal</button>
+        <button class="btn caqui" id="btn-caqui-${i}" onclick="toggleCaqui(${i})">Explicação do Prof. Caqui</button>
+        <button class="btn" id="btn-reset-${i}" onclick="resetQ(${i})">↺ Tentar novamente</button>
+      </div>
+      <span class="status-text" id="status-${i}"></span>
+    </div>`;
+}
+
+function responder(idx, letra, btn) {
+  if (estado[idx] !== null) return;
+  estado[idx] = letra;
+  const q = QUESTOES[idx];
+  document.querySelectorAll(`#alts-${idx} .alt-btn`).forEach(b => {
+    b.disabled = true;
+    if (b.dataset.letra === q.gabarito) b.classList.add('correct');
+    if (b.dataset.letra === letra && letra !== q.gabarito) b.classList.add('wrong');
+  });
+  const acertou = letra === q.gabarito;
+  const fb = document.getElementById('fb-' + idx);
+  fb.className = 'feedback show ' + (acertou ? 'acerto' : 'erro');
+  fb.innerHTML = `<strong>${acertou ? '✓ Correta!' : '✗ Incorreta.'}</strong> ${q.feedbacks[letra]}`;
+  document.getElementById('status-' + idx).textContent = acertou ? 'Acerto!' : 'Gabarito: ' + q.gabarito;
+  document.getElementById('btn-reset-' + idx).className = 'btn show';
+  document.getElementById('btn-fund-' + idx).className = 'btn azul show';
+  document.getElementById('btn-caqui-' + idx).className = 'btn caqui show';
+  const navBtn = document.getElementById('nav-' + idx);
+  navBtn.classList.remove('active');
+  navBtn.classList.add(acertou ? 'correto' : 'errado');
+  if (idx === current) navBtn.classList.add('active');
+  updateScore();
+}
+
+function toggleFund(idx) {
+  const box = document.getElementById('fund-' + idx);
+  const btn = document.getElementById('btn-fund-' + idx);
+  const visible = box.classList.contains('show');
+  box.className = visible ? 'fundamento-box' : 'fundamento-box show';
+  btn.textContent = visible ? 'Ver fundamento legal' : 'Ocultar fundamento';
+}
+
+function toggleCaqui(idx) {
+  const box = document.getElementById('caqui-' + idx);
+  const btn = document.getElementById('btn-caqui-' + idx);
+  const visible = box.classList.contains('show');
+  box.className = visible ? 'caqui-box' : 'caqui-box show';
+  btn.textContent = visible ? 'Explicação do Prof. Caqui' : 'Ocultar explicação';
+}
+
+function resetQ(idx) {
+  estado[idx] = null;
+  document.querySelectorAll(`#alts-${idx} .alt-btn`).forEach(b => { b.disabled = false; b.className = 'alt-btn'; });
+  document.getElementById('fb-' + idx).className = 'feedback';
+  document.getElementById('fund-' + idx).className = 'fundamento-box';
+  document.getElementById('btn-fund-' + idx).className = 'btn azul';
+  document.getElementById('btn-fund-' + idx).textContent = 'Ver fundamento legal';
+  document.getElementById('caqui-' + idx).className = 'caqui-box';
+  document.getElementById('btn-caqui-' + idx).className = 'btn caqui';
+  document.getElementById('btn-caqui-' + idx).textContent = 'Explicação do Prof. Caqui';
+  document.getElementById('btn-reset-' + idx).className = 'btn';
+  document.getElementById('status-' + idx).textContent = '';
+  document.getElementById('nav-' + idx).className = 'nav-btn' + (idx === current ? ' active' : '');
+  updateScore();
+}
+
+function goTo(idx) {
+  document.getElementById('card-' + current).classList.remove('visible');
+  document.getElementById('nav-' + current).classList.remove('active');
+  current = idx;
+  document.getElementById('card-' + current).classList.add('visible');
+  document.getElementById('nav-' + current).classList.add('active');
+  updatePagination();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function navPage(dir) {
+  const next = current + dir;
+  if (next >= 0 && next < QUESTOES.length) goTo(next);
+}
+
+function updatePagination() {
+  document.getElementById('pg-info').textContent = (current + 1) + ' de ' + QUESTOES.length;
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === QUESTOES.length - 1;
+}
+
+function updateScore() {
+  const respondidas = estado.filter(e => e !== null).length;
+  const acertos = estado.filter((e, i) => e === QUESTOES[i].gabarito).length;
+  const erros = respondidas - acertos;
+  document.getElementById('sc-total').textContent = respondidas;
+  document.getElementById('sc-acertos').textContent = acertos;
+  document.getElementById('sc-erros').textContent = erros;
+  const pct = Math.round((respondidas / QUESTOES.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = respondidas + ' de ' + QUESTOES.length + ' respondidas';
+}
+
+init();
+</script>
+</body>
+</html>
